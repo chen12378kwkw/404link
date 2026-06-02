@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>404.LINK — Image Hosting</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#010409;color:#e6edf3;font-family:'Space Mono',monospace;min-height:100vh;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#010409;}
+::-webkit-scrollbar-thumb{background:#21262d;border-radius:3px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(0,255,136,0.2);}50%{box-shadow:0 0 40px rgba(0,255,136,0.4);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes scaleIn{from{transform:scale(0.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes slideDown{from{transform:translateY(-10px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes toastIn{from{transform:translateY(20px) scale(0.95);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes toastOut{from{opacity:1;}to{opacity:0;transform:translateY(10px);}}
+@keyframes shrink{from{width:100%;}to{width:0%;}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+header{border-bottom:1px solid #161b22;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(1,4,9,0.92);backdrop-filter:blur(20px);z-index:100;}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#00ff88,#00bfff);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;animation:glow 3s ease-in-out infinite;flex-shrink:0;}
+.logo-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(90deg,#00ff88,#00bfff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;}
+.logo-sub{font-size:9px;color:#444;letter-spacing:2px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.header-stats{display:flex;gap:16px;align-items:center;}
+.stat-item{text-align:center;}
+.stat-num{font-size:18px;font-weight:700;font-family:'Syne',sans-serif;}
+.stat-label{font-size:9px;color:#444;}
+.divider{width:1px;height:28px;background:#21262d;}
+.live-dot{display:flex;align-items:center;gap:6px;font-size:11px;color:#00ff88;}
+.dot{width:7px;height:7px;border-radius:50%;background:#00ff88;animation:blink 2s infinite;}
+.admin-badge{display:flex;align-items:center;gap:6px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);border-radius:8px;padding:5px 12px;font-size:11px;color:#00ff88;cursor:pointer;transition:all 0.2s;}
+.admin-badge:hover{background:rgba(255,68,68,0.08);border-color:rgba(255,68,68,0.25);color:#ff6b6b;}
+.guest-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.04);border:1px solid #21262d;border-radius:8px;padding:5px 12px;font-size:11px;color:#555;cursor:pointer;transition:all 0.2s;}
+.guest-badge:hover{border-color:#00ff8844;color:#00ff88;}
+
+.login-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:20000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(16px);animation:fadeIn 0.2s ease;}
+.login-box{background:linear-gradient(145deg,#0d1117,#161b22);border:1px solid #21262d;border-radius:20px;padding:36px 32px;width:90%;max-width:360px;text-align:center;animation:scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.login-icon{font-size:36px;margin-bottom:16px;}
+.login-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(90deg,#00ff88,#00bfff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.login-sub{font-size:11px;color:#555;margin-bottom:24px;letter-spacing:1px;}
+.login-input{width:100%;background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:12px 16px;color:#e6edf3;font-family:'Space Mono',monospace;font-size:14px;outline:none;transition:border-color 0.2s;text-align:center;letter-spacing:3px;}
+.login-input:focus{border-color:#00ff8866;}
+.login-input.error{border-color:#ff4444;animation:shake 0.4s ease;}
+.login-btn{margin-top:14px;width:100%;background:linear-gradient(135deg,#00ff88,#00bfff);border:none;border-radius:10px;padding:12px;color:#010409;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;}
+.login-btn:hover{opacity:0.9;}
+.login-cancel{margin-top:10px;background:transparent;border:none;color:#444;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;padding:6px;}
+.login-err{color:#ff4444;font-size:11px;margin-top:10px;display:none;}
+
+main{padding:20px;max-width:1100px;margin:0 auto;}
+.upload-zone{border:2px dashed #21262d;border-radius:16px;padding:36px 20px;text-align:center;cursor:pointer;background:linear-gradient(145deg,#0d1117,#0a0e14);transition:all 0.3s;margin-bottom:28px;position:relative;overflow:hidden;animation:float 4s ease-in-out infinite;}
+.upload-zone.drag{border-color:#00ff88;background:rgba(0,255,136,0.04);box-shadow:0 0 40px rgba(0,255,136,0.15);}
+.upload-icon{font-size:36px;margin-bottom:12px;transition:all 0.3s;}
+.upload-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;transition:color 0.3s;}
+.upload-sub{font-size:11px;color:#555;letter-spacing:1px;}
+.upload-badge{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:8px;padding:7px 16px;font-size:11px;color:#00ff88;}
+
+/* Upload progress */
+.uploading-bar{margin-top:16px;display:none;}
+.uploading-bar.show{display:block;}
+.uploading-label{font-size:11px;color:#00ff88;margin-bottom:6px;}
+.progress-track{height:4px;background:#21262d;border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#00ff88,#00bfff);border-radius:4px;transition:width 0.3s;width:0%;}
+
+.guest-notice{background:linear-gradient(145deg,#0d1117,#0a0e14);border:1px solid #21262d;border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:28px;}
+.guest-notice-icon{font-size:32px;margin-bottom:10px;}
+.guest-notice-title{font-family:'Syne',sans-serif;font-size:15px;color:#888;margin-bottom:6px;}
+.guest-notice-sub{font-size:11px;color:#444;}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-size:12px;color:#444;letter-spacing:2px;text-transform:uppercase;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+
+.card{background:linear-gradient(145deg,#0d1117,#161b22);border:1px solid #21262d;border-radius:14px;overflow:hidden;transition:all 0.3s;position:relative;animation:slideDown 0.4s ease;}
+.card:hover{border-color:#00ff8844;transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,255,136,0.08);}
+.status-dot{position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:blink 2s infinite;z-index:2;}
+.card-img-wrap{width:100%;padding-top:60%;position:relative;cursor:pointer;overflow:hidden;}
+.card-img-wrap img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform 0.5s;}
+.card:hover .card-img-wrap img{transform:scale(1.05);}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 70%);display:flex;align-items:flex-end;padding:12px;}
+.view-hint{color:#fff;font-size:11px;background:rgba(0,255,136,0.15);border:1px solid #00ff8866;border-radius:6px;padding:3px 10px;display:none;}
+.card:hover .view-hint{display:block;}
+.card-body{padding:14px;}
+.link-row{display:flex;align-items:center;gap:8px;background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:7px 10px;margin-bottom:10px;}
+.link-text{color:#58a6ff;font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.copy-btn{background:rgba(88,166,255,0.1);border:1px solid #58a6ff44;border-radius:6px;color:#58a6ff;cursor:pointer;font-size:10px;padding:3px 10px;font-family:'Space Mono',monospace;transition:all 0.2s;white-space:nowrap;flex-shrink:0;}
+.copy-btn.copied{background:rgba(0,255,136,0.2);border-color:#00ff88;color:#00ff88;}
+.card-footer{display:flex;justify-content:space-between;align-items:center;}
+.view-count{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#00ff88;}
+.del-btn{background:transparent;border:1px solid #30363d;border-radius:6px;color:#656d76;cursor:pointer;font-size:10px;padding:3px 10px;font-family:'Space Mono',monospace;transition:all 0.2s;}
+.del-btn:hover{border-color:#ff4444;color:#ff4444;background:rgba(255,68,68,0.1);}
+.card-date{margin-top:8px;font-size:10px;color:#333;}
+.guest-mode .del-btn{display:none;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#e6edf3;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-title:empty::before{content:'Chưa có tiêu đề';color:#444;}
+.vid-link-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.vid-link-btn{display:inline-flex;align-items:center;gap:5px;background:rgba(255,68,68,0.12);border:1px solid rgba(255,68,68,0.35);border-radius:7px;padding:4px 10px;color:#ff6b6b;font-size:10px;font-family:'Space Mono',monospace;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.vid-link-btn:hover{background:rgba(255,68,68,0.25);border-color:#ff4444;color:#fff;}
+.vid-link-btn svg{width:11px;height:11px;fill:currentColor;flex-shrink:0;}
+.no-vid{color:#333;font-size:10px;font-style:italic;}
+.guest-mode .edit-meta-btn{display:none;}
+.edit-meta-btn{background:transparent;border:1px solid #21262d;border-radius:6px;color:#444;cursor:pointer;font-size:10px;padding:3px 9px;font-family:'Space Mono',monospace;transition:all 0.2s;flex-shrink:0;}
+.edit-meta-btn:hover{border-color:#00ff8844;color:#00ff88;}
+
+/* Modal edit meta */
+.meta-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:30000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(16px);animation:fadeIn 0.2s ease;}
+.meta-modal{background:linear-gradient(145deg,#0d1117,#161b22);border:1px solid #21262d;border-radius:20px;padding:32px 28px;width:90%;max-width:380px;animation:scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.meta-modal h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;background:linear-gradient(90deg,#00ff88,#00bfff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:20px;}
+.meta-field{margin-bottom:16px;}
+.meta-label{font-size:10px;color:#555;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.meta-input{width:100%;background:#010409;border:1px solid #21262d;border-radius:9px;padding:10px 13px;color:#e6edf3;font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;}
+.meta-input:focus{border-color:#00ff8866;}
+.meta-actions{display:flex;gap:10px;margin-top:20px;}
+.meta-save{flex:1;background:linear-gradient(135deg,#00ff88,#00bfff);border:none;border-radius:9px;padding:10px;color:#010409;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;cursor:pointer;}
+.meta-cancel{background:transparent;border:1px solid #21262d;border-radius:9px;padding:10px 18px;color:#555;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;}
+.meta-cancel:hover{border-color:#ff444444;color:#ff6b6b;}
+
+.empty{text-align:center;padding:60px 0;color:#333;}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.4;}
+.empty-title{font-family:'Syne',sans-serif;font-size:14px;color:#444;margin-bottom:6px;}
+.empty-sub{font-size:11px;letter-spacing:1px;}
+
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:10000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(20px);animation:fadeIn 0.2s ease;}
+.lb-img{max-width:92vw;max-height:85vh;object-fit:contain;border-radius:10px;animation:scaleIn 0.25s cubic-bezier(0.34,1.56,0.64,1);}
+.lb-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:42px;height:42px;color:#fff;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.lb-prev,.lb-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:42px;height:42px;color:#fff;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;}
+.lb-prev{left:14px;}.lb-next{right:14px;}
+.lb-bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(13,17,23,0.9);border:1px solid #21262d;border-radius:10px;padding:9px 18px;display:flex;gap:18px;align-items:center;backdrop-filter:blur(20px);white-space:nowrap;}
+.lb-link{color:#e6edf3;font-size:12px;}
+
+.toast{position:fixed;bottom:20px;right:16px;background:linear-gradient(135deg,#0d1117,#161b22);border:1px solid #00ff8844;border-left:3px solid #00ff88;border-radius:10px;padding:11px 16px;display:flex;align-items:center;gap:10px;z-index:9999;box-shadow:0 8px 32px rgba(0,255,136,0.15);max-width:280px;animation:toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+.toast.hide{animation:toastOut 0.4s ease forwards;}
+.toast-text{color:#e6edf3;font-size:12px;}
+.toast-bar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,#00ff88,#00bfff);border-radius:0 0 0 10px;animation:shrink 3s linear forwards;}
+.scanline{position:fixed;inset:0;pointer-events:none;z-index:9998;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.012) 2px,rgba(0,255,136,0.012) 4px);}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">🔗</div>
+    <div>
+      <div class="logo-title">404.LINK</div>
+      <div class="logo-sub">IMAGE HOSTING SYSTEM</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-stats" id="headerStats" style="display:none;">
+      <div class="stat-item">
+        <div class="stat-num" id="statCount" style="color:#00ff88;">0</div>
+        <div class="stat-label">ảnh</div>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-item">
+        <div class="stat-num" id="statViews" style="color:#00bfff;">0</div>
+        <div class="stat-label">lượt xem</div>
+      </div>
+      <div class="divider"></div>
+      <div class="live-dot"><div class="dot"></div>LIVE</div>
+    </div>
+    <div id="adminBadge" class="guest-badge" onclick="showLogin()">🔐 Admin</div>
+  </div>
+</header>
+
+<main>
+  <div id="uploadZone" class="upload-zone" style="display:none;">
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none"/>
+    <div class="upload-icon" id="uploadIcon">📁</div>
+    <div class="upload-title" id="uploadTitle">Kéo thả ảnh hoặc nhấn để chọn</div>
+    <div class="upload-sub">PNG · JPG · GIF · WEBP — Lưu vĩnh viễn trên Cloudinary</div>
+    <div class="upload-badge">☁️ Ảnh lưu mãi mãi · Không mất khi reload</div>
+    <div class="uploading-bar" id="uploadingBar">
+      <div class="uploading-label" id="uploadingLabel">⏳ Đang upload lên Cloudinary...</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <div id="guestNotice" class="guest-notice">
+    <div class="guest-notice-icon">👁</div>
+    <div class="guest-notice-title">Chế độ xem — Bạn đang xem với tư cách khách</div>
+    <div class="guest-notice-sub">Chỉ admin mới có thể upload ảnh · Nhấn 🔐 Admin để đăng nhập</div>
+  </div>
+
+  <div id="sectionHeader" class="section-header" style="display:none;">
+    <div class="section-title" id="sectionTitle"></div>
+    <div class="live-dot"><div class="dot"></div>Đang cập nhật</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">
+    <div class="empty-icon">🌑</div>
+    <div class="empty-title">Chưa có ảnh nào</div>
+    <div class="empty-sub" id="emptySub">Chưa có ảnh nào được đăng</div>
+  </div>
+</main>
+
+<div id="loginOverlay" class="login-overlay" style="display:none;">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">ADMIN LOGIN</div>
+    <div class="login-sub">Nhập mật khẩu để tiếp tục</div>
+    <input type="password" class="login-input" id="pwInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div class="login-err" id="loginErr">❌ Sai mật khẩu, thử lại!</div>
+    <button class="login-btn" onclick="doLogin()">ĐĂNG NHẬP</button>
+    <button class="login-cancel" onclick="hideLogin()">Huỷ</button>
+  </div>
+</div>
+
+<div id="lightbox" style="display:none;" class="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <button class="lb-prev" id="lbPrev">‹</button>
+  <img class="lb-img" id="lbImg" src="" alt=""/>
+  <button class="lb-next" id="lbNext">›</button>
+  <div class="lb-bar">
+    <span class="lb-link" id="lbLink"></span>
+    <span class="view-count" id="lbViews"></span>
+  </div>
+</div>
+
+<div id="metaModal" style="display:none;" class="meta-modal-overlay">
+  <div class="meta-modal">
+    <h3>✏️ Chỉnh sửa thông tin</h3>
+    <div class="meta-field">
+      <div class="meta-label">Tiêu đề ảnh</div>
+      <input class="meta-input" id="metaTitleInput" type="text" placeholder="Nhập tiêu đề cho ảnh..."/>
+    </div>
+    <div class="meta-field">
+      <div class="meta-label">Link Video (YouTube, TikTok, Drive...)</div>
+      <input class="meta-input" id="metaVidInput" type="url" placeholder="https://youtube.com/watch?v=..."/>
+    </div>
+    <div class="meta-actions">
+      <button class="meta-cancel" onclick="closeMetaModal()">Huỷ</button>
+      <button class="meta-save" onclick="saveMetaModal()">LƯU</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+// ═══════════════════════════════════
+const ADMIN_PASS = 'sunngu33';
+const CLOUD_NAME = 'dmqwhzp7p';
+const UPLOAD_PRESET = 'ml_default';
+// ═══════════════════════════════════
+
+// Firebase setup
+const firebaseConfig = {
+  apiKey: "AIzaSyBuq-9uaiOj2g5aordP2j0Nvxt4v_kp0sk",
+  authDomain: "link-f9547.firebaseapp.com",
+  databaseURL: "https://link-f9547-default-rtdb.firebaseio.com",
+  projectId: "link-f9547",
+  storageBucket: "link-f9547.firebasestorage.app",
+  messagingSenderId: "877832998111",
+  appId: "1:877832998111:web:7548fbfce0e7f2461fad6a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const imagesRef = db.ref('images');
+
+const NOTIFS = [
+  "Có người vừa xem ảnh của bạn",
+  "Link đang hoạt động ổn định",
+  "Ai đó đã chia sẻ ảnh của bạn",
+  "Lượt xem mới từ Việt Nam",
+  "Link đang được truy cập",
+  "Có người lưu ảnh của bạn",
+  "Lưu lượng truy cập tăng đột biến",
+];
+
+let images = [];
+let lbIndex = -1;
+let isAdmin = false;
+
+function fmtViews(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toString();}
+
+// Firebase: lắng nghe realtime — mọi máy đều thấy như nhau
+function loadFromStorage(){
+  imagesRef.orderByChild('createdAt').on('value', (snapshot) => {
+    const data = snapshot.val();
+    const newImages = data ? Object.values(data).sort((a,b)=>b.createdAt-a.createdAt) : [];
+
+    // Tìm ảnh mới thêm vào
+    const existingIds = new Set(images.map(i=>i.id));
+    const removedIds = new Set(newImages.map(i=>i.id));
+
+    // Xoá card đã bị xoá
+    images.forEach(img=>{
+      if(!removedIds.has(img.id)){
+        const card=document.getElementById('card-'+img.id);
+        if(card){card.style.opacity='0';card.style.transform='scale(0.9)';card.style.transition='all 0.3s';setTimeout(()=>card.remove(),300);}
+      }
+    });
+
+    // Thêm card mới / cập nhật views mà không re-render
+    newImages.forEach(item=>{
+      item.dataUrl = item.url;
+      if(!existingIds.has(item.id)){
+        images.unshift(item);
+        renderAndAdd(item, true);
+      } else {
+        // Chỉ update views trong bộ nhớ, không re-render
+        const existing = images.find(i=>i.id===item.id);
+        if(existing){
+          existing.views = item.views;
+          existing.title = item.title||'';
+          existing.videoUrl = item.videoUrl||'';
+        }
+      }
+    });
+
+    images = newImages;
+    updateHeader();
+  });
+}
+
+function saveToStorage(){ /* Firebase tự sync */ }
+
+async function fbSaveItem(item){
+  await imagesRef.child(item.id).set({
+    id:item.id, url:item.url, views:item.views,
+    createdAt:item.createdAt, title:item.title||'', videoUrl:item.videoUrl||''
+  });
+}
+
+async function fbDeleteItem(id){
+  await imagesRef.child(id).remove();
+}
+
+async function fbUpdateItem(id, updates){
+  await imagesRef.child(id).update(updates);
+}
+
+function showToast(msg,color){
+  const c=color||'#00ff88';
+  const t=document.createElement('div');
+  t.className='toast';
+  t.style.borderLeftColor=c;
+  t.innerHTML=`<span style="font-size:15px;flex-shrink:0">👁</span><span class="toast-text">${msg}</span><div class="toast-bar" style="background:linear-gradient(90deg,${c},#00bfff)"></div>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>{t.className='toast hide';setTimeout(()=>t.remove(),400);},3200);
+}
+
+function updateHeader(){
+  const total=images.reduce((s,i)=>s+i.views,0);
+  document.getElementById('statCount').textContent=images.length;
+  document.getElementById('statViews').textContent=fmtViews(total);
+  document.getElementById('headerStats').style.display=images.length?'flex':'none';
+  document.getElementById('sectionHeader').style.display=images.length?'flex':'none';
+  document.getElementById('sectionTitle').textContent=`${images.length} link đang hoạt động`;
+  document.getElementById('empty').style.display=images.length?'none':'block';
+}
+
+function renderAndAdd(item, prepend=false){
+  const div=document.createElement('div');
+  div.className='card';div.id='card-'+item.id;
+  const vidHtml=item.videoUrl
+    ?`<a class="vid-link-btn" href="${item.videoUrl}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Xem Video</a>`
+    :`<span class="no-vid">Chưa có link video</span>`;
+  div.innerHTML=`
+    <div class="status-dot"></div>
+    <div class="card-img-wrap" onclick="handleCardClick('${item.id}')">
+      <img src="${item.dataUrl}" alt="${item.title||''}" loading="lazy"/>
+      <div class="card-overlay"><span class="view-hint">${item.videoUrl?'▶ Xem Video':'🔍 Xem toàn màn hình'}</span></div>
+    </div>
+    <div class="card-body">
+      <div class="card-title" id="title-${item.id}">${item.title||''}</div>
+      <div class="vid-link-row" id="vid-${item.id}">${vidHtml}</div>
+      <div class="link-row">
+        <span class="link-text">404.link/${item.id}</span>
+        <button class="copy-btn" id="cp-${item.id}" onclick="copyLink('${item.id}','${item.dataUrl}')">Chép</button>
+      </div>
+      <div class="card-footer">
+        <span class="view-count" id="vc-${item.id}">👁 ${fmtViews(item.views)} lượt xem</span>
+        <div style="display:flex;gap:6px;">
+          <button class="edit-meta-btn" onclick="openMetaModal('${item.id}')">✏️</button>
+          <button class="del-btn" onclick="deleteImg('${item.id}')">Xoá</button>
+        </div>
+      </div>
+      <div class="card-date">${new Date(item.createdAt).toLocaleString('vi-VN')}</div>
+    </div>`;
+  const grid=document.getElementById('grid');
+  if(prepend) grid.insertBefore(div,grid.firstChild);
+  else grid.appendChild(div);
+}
+
+// Upload lên Cloudinary
+async function uploadToCloudinary(file, index, total){
+  const bar=document.getElementById('uploadingBar');
+  const fill=document.getElementById('progressFill');
+  const label=document.getElementById('uploadingLabel');
+  bar.className='uploading-bar show';
+
+  const formData=new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', UPLOAD_PRESET);
+
+  label.textContent=`⏳ Đang upload ảnh ${index+1}/${total}...`;
+  fill.style.width='30%';
+
+  try{
+    const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:'POST',body:formData});
+    fill.style.width='90%';
+    const data=await res.json();
+    if(data.secure_url){
+      const id = Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2,4).toUpperCase();
+      const item={id, url:data.secure_url, dataUrl:data.secure_url, views:Math.floor(Math.random()*500)+50, createdAt:Date.now(), title:'', videoUrl:''};
+      await fbSaveItem(item);
+      // Firebase onValue sẽ tự render — không cần push thủ công
+      fill.style.width='100%';
+      setTimeout(()=>{bar.className='uploading-bar';fill.style.width='0%';},600);
+      showToast('✅ Upload thành công! Link đã tạo.');
+      scheduleNotif(item.id);
+      return true;
+    } else {
+      throw new Error(data.error?.message||'Upload thất bại');
+    }
+  }catch(err){
+    bar.className='uploading-bar';
+    fill.style.width='0%';
+    showToast('❌ Upload lỗi: '+err.message,'#ff4444');
+    return false;
+  }
+}
+
+async function addImages(files){
+  if(!isAdmin){showToast('Bạn cần đăng nhập admin để upload!','#ff9944');return;}
+  const arr=Array.from(files).filter(f=>f.type.startsWith('image/'));
+  for(let i=0;i<arr.length;i++){
+    await uploadToCloudinary(arr[i],i,arr.length);
+  }
+}
+
+function scheduleNotif(id){
+  setTimeout(()=>{
+    if(!images.find(i=>i.id===id))return;
+    showToast(NOTIFS[Math.floor(Math.random()*NOTIFS.length)]);
+    scheduleNotif(id);
+  },Math.random()*8000+6000);
+}
+
+function copyLink(id,url){
+  const text=url||('https://404.link/'+id);
+  if(navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>{});}
+  else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+  const btn=document.getElementById('cp-'+id);
+  if(btn){btn.textContent='✓ Đã chép';btn.className='copy-btn copied';setTimeout(()=>{btn.textContent='Chép';btn.className='copy-btn';},2000);}
+}
+
+function deleteImg(id){
+  if(!isAdmin)return;
+  fbDeleteItem(id);
+  const card=document.getElementById('card-'+id);
+  if(card){card.style.opacity='0';card.style.transform='scale(0.9)';card.style.transition='all 0.3s';}
+  showToast('Đã xoá ảnh');
+}
+
+// Live counter
+setInterval(()=>{
+  images.forEach(img=>{
+    if(Math.random()>0.5){
+      img.views+=Math.floor(Math.random()*8)+1;
+      const vc=document.getElementById('vc-'+img.id);
+      if(vc)vc.textContent='👁 '+fmtViews(img.views)+' lượt xem';
+      fbUpdateItem(img.id,{views:img.views});
+    }
+  });
+  updateHeader();
+},3000);
+
+// Click ảnh: mở video nếu có, không thì mở lightbox
+function handleCardClick(id){
+  const item=images.find(i=>i.id===id);
+  if(!item)return;
+  if(item.videoUrl){window.open(item.videoUrl,'_blank','noopener');}
+  else{openLb(id);}
+}
+
+// Meta modal (tiêu đề + link video)
+let editingId=null;
+function openMetaModal(id){
+  if(!isAdmin)return;
+  editingId=id;
+  const item=images.find(i=>i.id===id);
+  if(!item)return;
+  document.getElementById('metaTitleInput').value=item.title||'';
+  document.getElementById('metaVidInput').value=item.videoUrl||'';
+  document.getElementById('metaModal').style.display='flex';
+}
+function closeMetaModal(){document.getElementById('metaModal').style.display='none';editingId=null;}
+function saveMetaModal(){
+  if(!editingId)return;
+  const item=images.find(i=>i.id===editingId);
+  if(!item)return;
+  item.title=document.getElementById('metaTitleInput').value.trim();
+  item.videoUrl=document.getElementById('metaVidInput').value.trim();
+  fbUpdateItem(editingId,{title:item.title, videoUrl:item.videoUrl});
+  // Re-render card
+  const old=document.getElementById('card-'+editingId);
+  if(old){
+    const next=old.nextSibling;
+    old.remove();
+    const grid=document.getElementById('grid');
+    const tmp=document.createElement('div');
+    tmp.id='card-'+editingId+'-tmp';
+    if(next)grid.insertBefore(tmp,next);else grid.appendChild(tmp);
+    renderAndAdd(item,false);
+    const newCard=document.getElementById('card-'+editingId);
+    grid.insertBefore(newCard,tmp);
+    tmp.remove();
+  }
+  closeMetaModal();
+  showToast('✅ Đã lưu thông tin ảnh!');
+}
+document.getElementById('metaModal').onclick=function(e){if(e.target===this)closeMetaModal();};
+
+// Lightbox
+function openLb(id){lbIndex=images.findIndex(i=>i.id===id);showLb();}
+function showLb(){
+  const item=images[lbIndex];if(!item)return;
+  document.getElementById('lbImg').src=item.dataUrl;
+  document.getElementById('lbLink').textContent=item.url||('404.link/'+item.id);
+  document.getElementById('lbViews').textContent='👁 '+fmtViews(item.views)+' lượt xem';
+  document.getElementById('lightbox').style.display='flex';
+}
+document.getElementById('lbClose').onclick=()=>document.getElementById('lightbox').style.display='none';
+document.getElementById('lbNext').onclick=()=>{lbIndex=(lbIndex+1)%images.length;showLb();};
+document.getElementById('lbPrev').onclick=()=>{lbIndex=(lbIndex-1+images.length)%images.length;showLb();};
+document.getElementById('lightbox').onclick=function(e){if(e.target===this)this.style.display='none';};
+document.addEventListener('keydown',e=>{
+  const lb=document.getElementById('lightbox');
+  if(lb.style.display==='none')return;
+  if(e.key==='Escape')lb.style.display='none';
+  if(e.key==='ArrowRight'){lbIndex=(lbIndex+1)%images.length;showLb();}
+  if(e.key==='ArrowLeft'){lbIndex=(lbIndex-1+images.length)%images.length;showLb();}
+});
+
+// Login
+function showLogin(){if(isAdmin){logout();return;}document.getElementById('loginOverlay').style.display='flex';setTimeout(()=>document.getElementById('pwInput').focus(),100);}
+function hideLogin(){document.getElementById('loginOverlay').style.display='none';document.getElementById('pwInput').value='';document.getElementById('loginErr').style.display='none';}
+function doLogin(){
+  const pw=document.getElementById('pwInput').value;
+  if(pw===ADMIN_PASS){isAdmin=true;hideLogin();setAdminMode(true);showToast('✅ Đăng nhập admin thành công!');}
+  else{const inp=document.getElementById('pwInput');inp.className='login-input error';document.getElementById('loginErr').style.display='block';setTimeout(()=>inp.className='login-input',600);}
+}
+function logout(){isAdmin=false;setAdminMode(false);showToast('Đã đăng xuất');}
+
+function setAdminMode(on){
+  const badge=document.getElementById('adminBadge');
+  const zone=document.getElementById('uploadZone');
+  const notice=document.getElementById('guestNotice');
+  if(on){
+    badge.className='admin-badge';
+    badge.innerHTML='✅ Admin <span style="font-size:9px;color:#ff6b6b;margin-left:4px;">(đăng xuất)</span>';
+    zone.style.display='block';notice.style.display='none';
+    document.body.classList.remove('guest-mode');
+    document.getElementById('emptySub').textContent='Upload ảnh đầu tiên để bắt đầu';
+  }else{
+    badge.className='guest-badge';badge.innerHTML='🔐 Admin';
+    zone.style.display='none';notice.style.display='block';
+    document.body.classList.add('guest-mode');
+    document.getElementById('emptySub').textContent='Chưa có ảnh nào được đăng';
+  }
+}
+
+// Upload zone events
+const zone=document.getElementById('uploadZone');
+const input=document.getElementById('fileInput');
+zone.addEventListener('click',()=>{if(isAdmin)input.click();});
+input.addEventListener('change',e=>addImages(e.target.files));
+zone.addEventListener('dragover',e=>{e.preventDefault();if(isAdmin){zone.classList.add('drag');document.getElementById('uploadIcon').textContent='🎯';document.getElementById('uploadTitle').style.color='#00ff88';}});
+zone.addEventListener('dragleave',()=>{zone.classList.remove('drag');document.getElementById('uploadIcon').textContent='📁';document.getElementById('uploadTitle').style.color='';});
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');document.getElementById('uploadIcon').textContent='📁';document.getElementById('uploadTitle').style.color='';addImages(e.dataTransfer.files);});
+
+// Init
+setAdminMode(false);
+loadFromStorage();
+</script>
+</body>
+</html>
